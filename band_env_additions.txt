@@ -1,0 +1,16 @@
+# ── Band.ai Agent Communication ───────────────────────────────
+# Create 3 External Agents at: https://app.band.ai/agents
+# Then create 1 Room and add all 3 agents to it
+
+# The shared pipeline room ID (from Band UI → Rooms → your room → copy ID)
+BAND_ROOM_ID=yf5c7285d-1eb2-45bb-81ec-db22e1590e0c
+
+# ICP Agent credentials (used to send the trigger message into the room)
+BAND_ICP_AGENT_ID="e8eab5bf-2e8f-4e49-b689-9801fd2a0ea4"
+BAND_ICP_AGENT_API_KEY="band_a_1781732585_6G8QNDBU3c1UqX3kYOqWanFjwZOUOl2h"
+
+# LLM model — switch to DeepSeek v4 Pro on Featherless
+LLM_MODEL=deepseek-ai/DeepSeek-V3-0324
+
+THENVOI_REST_URL=https://app.band.ai
+THENVOI_WS_URL=wss://app.band.ai/api/v1/socket/websocket

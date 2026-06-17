@@ -1,0 +1,15 @@
+# Band Agent Credentials
+# Get agent_id and api_key from: https://app.band.ai/agents
+# Create 3 External Agents: icp_agent, lead_finder_agent, outreach_agent
+
+icp_agent:
+  agent_id: "e8eab5bf-2e8f-4e49-b689-9801fd2a0ea4"
+  api_key: "band_a_1781732585_6G8QNDBU3c1UqX3kYOqWanFjwZOUOl2h"
+
+lead_finder_agent:
+  agent_id: "3e6630de-9a6e-40b7-89e4-5a6d88fe6305"
+  api_key: "band_a_1781732659_dNn0LFXu5SyvD42mxFS7p7vyeE3fyQtn"
+
+outreach_agent:
+  agent_id: "365ea8d2-35db-4fab-b6a3-ef1b1806bc22"
+  api_key: "band_a_1781732704_J-pgbxBMF2qvEiDcjvbEbK3azlntegi0"

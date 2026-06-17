@@ -1,12 +1,21 @@
 import json
+import os
+import itertools
 from openai import OpenAI
-from backend.config import FEATHERLESS_API_KEY, FEATHERLESS_BASE_URL, LLM_MODEL
+from backend.config import FEATHERLESS_BASE_URL, LLM_MODEL
+
+_keys = [k for k in [
+    os.getenv("FEATHERLESS_API_KEY", ""),
+    os.getenv("FEATHERLESS_API_KEY_2", ""),
+    os.getenv("FEATHERLESS_API_KEY_3", ""),
+] if k]
+_key_cycle = itertools.cycle(_keys)
 
 
 class BaseAgent:
     def __init__(self):
         self.client = OpenAI(
-            api_key=FEATHERLESS_API_KEY,
+            api_key=next(_key_cycle),
             base_url=FEATHERLESS_BASE_URL,
         )
         self.model = LLM_MODEL
@@ -21,8 +30,7 @@ class BaseAgent:
             temperature=temperature,
             max_tokens=max_tokens,
         )
-        content = response.choices[0].message.content
-        return content
+        return response.choices[0].message.content
 
     def ask_gpt_json(self, system_prompt, user_prompt, temperature=0.7, max_tokens=2000):
         content = self.ask_gpt(system_prompt, user_prompt, temperature, max_tokens)

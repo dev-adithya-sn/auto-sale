@@ -43,6 +43,7 @@ from agents.outreach_agent import OutreachAgent
 from agents.reply_agent import ReplyAgent
 from agents.closer_agent import CloserAgent
 from payment.stripe_handler import StripeHandler
+from band_agents.trigger import trigger_band_pipeline
 
 # ── App setup ─────────────────────────────────────────────────
 app = Flask(__name__, static_folder=None)
@@ -190,6 +191,15 @@ def onboard():
         }), 500
 
     store_icp(product_id, icp)
+
+    # Trigger Band agent pipeline (async via Band rooms)
+    trigger_band_pipeline(
+        product_id=str(product_id),
+        product_name=name,
+        product_description=description,
+        seller_email=seller_email,
+        price_cents=price_cents,
+    )
 
     try:
         leads = lead_finder.search(icp, max_leads=10)
@@ -511,3 +521,28 @@ def widget_verify():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+
+@app.route("/api/internal/store-lead-email", methods=["POST"])
+def internal_store_lead_email():
+    """Internal endpoint called by Band OutreachAgent to persist emails."""
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "JSON required"}), 400
+
+    product_id = data.get("product_id", "")
+    lead_data = data.get("lead", {})
+    subject = data.get("subject", "")
+    body = data.get("body", "")
+    guessed_email = data.get("guessed_email", "")
+
+    if not product_id or not lead_data:
+        return jsonify({"error": "product_id and lead required"}), 400
+
+    stored_lead = store_lead(product_id, lead_data)
+    lead_id = str(stored_lead["_id"])
+
+    store_email(lead_id, product_id, guessed_email, subject, body)
+    update_lead_status(lead_id, "outreach_drafted")
+
+    return jsonify({"ok": True, "lead_id": lead_id}), 200
