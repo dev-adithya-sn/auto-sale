@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Describe your product — Autonomous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #F5F0E8;
+      --text:   #1A1207;
+      --accent: #FF4D00;
+      --card:   #EDEAE0;
+      --border: #D4CFC4;
+      --muted:  #6B6150;
+      --serif:  'Fraunces', Georgia, serif;
+      --sans:   'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 2px solid var(--text);
+      height: 60px;
+      padding: 0 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      padding: 0.35rem 0.9rem 0.35rem 0.5rem;
+      border-radius: 100px;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--border);
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-logout {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-logout:hover { color: var(--accent); }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 5rem 5vw 6rem;
+    }
+
+    .onboard-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6rem;
+      max-width: 1100px;
+      width: 100%;
+      align-items: start;
+    }
+
+    /* ── LEFT: copy ── */
+    .onboard-copy {
+      position: sticky;
+      top: 90px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1.5px;
+      background: var(--muted);
+    }
+
+    .onboard-headline {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.25rem;
+    }
+    .onboard-headline em { font-style: italic; color: var(--accent); }
+
+    .onboard-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      max-width: 36ch;
+    }
+
+    .pipeline-preview {
+      border: 2px solid var(--text);
+      background: var(--card);
+      padding: 1.5rem;
+    }
+
+    .preview-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .preview-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .preview-step {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .preview-step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .preview-step.active .preview-step-dot { background: var(--accent); }
+    .preview-step.active { color: var(--text); font-weight: 600; }
+    .preview-step.done .preview-step-dot { background: #2A9D3F; }
+
+    /* ── RIGHT: form ── */
+    .onboard-form-wrap {
+      background: var(--card);
+      border: 2px solid var(--text);
+      padding: 2.5rem;
+    }
+
+    .form-title {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .form-subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 1.5rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-family: var(--sans);
+      color: var(--text);
+      transition: border-color 0.2s ease;
+      outline: none;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--text);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.65;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: var(--border);
+    }
+
+    .field-hint {
+      margin-top: 0.4rem;
+      font-size: 0.775rem;
+      color: var(--muted);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.9rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: #E04000;
+      border-color: #E04000;
+      transform: translateY(-1px);
+    }
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .form-status {
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      display: none;
+    }
+    .form-status.success {
+      background: #EDFBF0;
+      color: #1A6B2A;
+      border: 1px solid #A8E6B8;
+      display: block;
+    }
+    .form-status.error {
+      background: #FFF1EE;
+      color: #C0290A;
+      border: 1px solid #FFB8A8;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 2px solid var(--text);
+      padding: 1.5rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 1.1rem;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .footer-logo span { color: var(--accent); }
+
+    .footer-copy { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .onboard-wrap { grid-template-columns: 1fr; gap: 3rem; }
+      .onboard-copy { position: static; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      main { padding: 3rem 4vw 4rem; }
+      .onboard-form-wrap { padding: 1.75rem; }
+      .user-name { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">Auto<span>.</span></a>
+  <div class="nav-user">
+    <div class="user-pill" id="user-pill">
+      <div class="user-avatar" id="user-avatar-el">?</div>
+      <span class="user-name" id="user-name-el">Loading…</span>
+    </div>
+    <a href="/logout" class="nav-logout">Sign out</a>
+  </div>
+</nav>
+
+<main>
+  <div class="onboard-wrap">
+
+    <!-- LEFT: explanation -->
+    <div class="onboard-copy">
+      <div class="eyebrow">Step 1 of 1</div>
+      <h1 class="onboard-headline">Tell us about<br>your <em>product.</em></h1>
+      <p class="onboard-sub">One paragraph is all we need. After this, the agents take over — finding buyers, writing emails, handling replies, and processing payments.</p>
+
+      <div class="pipeline-preview">
+        <div class="preview-label">What happens next</div>
+        <div class="preview-steps">
+          <div class="preview-step active">
+            <span class="preview-step-dot"></span>
+            You describe your product
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            AI generates your buyer profile
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            Lead finder searches Reddit &amp; web
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            Personalised emails drafted &amp; sent
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            Replies handled automatically
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            Hot leads receive a payment link
+          </div>
+          <div class="preview-step">
+            <span class="preview-step-dot"></span>
+            License delivered on payment
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: form -->
+    <div class="onboard-form-wrap">
+      <div class="form-title">Product details</div>
+      <div class="form-subtitle">Be specific — the more context you give, the better the AI can profile your exact buyer.</div>
+
+      <form id="onboard-form" novalidate>
+        <div class="field">
+          <label for="product-name">Product name</label>
+          <input
+            type="text"
+            id="product-name"
+            name="name"
+            placeholder="e.g. SaaS Starter Kit"
+            required
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="field">
+          <label for="product-desc">Description</label>
+          <textarea
+            id="product-desc"
+            name="description"
+            placeholder="Describe what your product does, who it helps, what problem it solves, and its key features. One paragraph is enough."
+            required
+          ></textarea>
+          <div class="field-hint">The more specific you are, the sharper the buyer profile.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="product-price">Price (USD cents)</label>
+            <input
+              type="number"
+              id="product-price"
+              name="price_cents"
+              value="9900"
+              min="100"
+              required
+            >
+            <div class="field-hint">9900 = $99.00</div>
+          </div>
+
+          <div class="field">
+            <label for="seller-email">Your email</label>
+            <input
+              type="email"
+              id="seller-email"
+              name="seller_email"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            >
+            <div class="field-hint">Used as the from address.</div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">
+          Launch my pipeline →
+        </button>
+
+        <div class="form-status" id="form-status"></div>
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <a href="/" class="footer-logo">Auto<span>.</span></a>
+  <span class="footer-copy">© 2025 Autonomous.</span>
+</footer>
+
+<script>
+  const API = window.location.origin;
+
+  // Load user info and pre-fill email
+  async function loadUser() {
+    try {
+      const res = await fetch(API + '/me');
+      if (res.status === 401) { window.location.href = '/auth/google'; return; }
+      const user = await res.json();
+
+      const nameEl  = document.getElementById('user-name-el');
+      const avatarEl = document.getElementById('user-avatar-el');
+      const emailEl  = document.getElementById('seller-email');
+
+      if (user.name) nameEl.textContent = user.name;
+      if (user.email) emailEl.value = user.email;
+
+      if (user.avatar) {
+        avatarEl.innerHTML = `<img src="${user.avatar}" alt="${user.name || ''}">`;
+      } else if (user.name) {
+        avatarEl.textContent = user.name.charAt(0).toUpperCase();
+      }
+    } catch (e) {
+      console.error('Failed to load user:', e);
+    }
+  }
+
+  loadUser();
+
+  // Form submit
+  document.getElementById('onboard-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn    = document.getElementById('submit-btn');
+    const status = document.getElementById('form-status');
+    const steps  = document.querySelectorAll('.preview-step');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Launching pipeline…';
+    status.className = 'form-status';
+
+    // Animate steps as "pending"
+    let stepIdx = 1;
+    const stepInterval = setInterval(() => {
+      if (stepIdx < steps.length) {
+        steps[stepIdx - 1].classList.remove('active');
+        steps[stepIdx - 1].classList.add('done');
+        steps[stepIdx].classList.add('active');
+        stepIdx++;
+      }
+    }, 1800);
+
+    const payload = {
+      name:         document.getElementById('product-name').value.trim(),
+      description:  document.getElementById('product-desc').value.trim(),
+      price_cents:  parseInt(document.getElementById('product-price').value) || 9900,
+      seller_email: document.getElementById('seller-email').value.trim(),
+    };
+
+    try {
+      const res  = await fetch(API + '/onboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      clearInterval(stepInterval);
+      const data = await res.json();
+
+      if (res.ok) {
+        // Mark all steps done
+        steps.forEach(s => { s.classList.remove('active'); s.classList.add('done'); });
+
+        status.className = 'form-status success';
+        status.textContent = `Pipeline launched! ${data.leads_found} leads found. Redirecting to your dashboard…`;
+        setTimeout(() => { window.location.href = '/dashboard'; }, 1500);
+      } else {
+        status.className = 'form-status error';
+        status.textContent = 'Error: ' + (data.error || 'Something went wrong. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Launch my pipeline →';
+      }
+    } catch (err) {
+      clearInterval(stepInterval);
+      status.className = 'form-status error';
+      status.textContent = 'Network error: ' + err.message;
+      btn.disabled = false;
+      btn.textContent = 'Launch my pipeline →';
+    }
+  });
+</script>
+</body>
+</html>
