@@ -49,6 +49,8 @@ from band_agents.trigger import trigger_band_pipeline
 app = Flask(__name__, static_folder=None)
 app.secret_key = SECRET_KEY
 CORS(app)
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
 # ── Google OAuth blueprint ────────────────────────────────────
 google_bp = make_google_blueprint(
