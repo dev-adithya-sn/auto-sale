@@ -4,63 +4,306 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Autonomous Sales Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; padding: 24px; }
-  h2 { font-size: 18px; margin-bottom: 16px; color: #f0f6fc; }
-  .container { max-width: 1100px; margin: 0 auto; }
-  .header { margin-bottom: 28px; }
-  .header h1 { font-size: 26px; color: #58a6ff; }
-  .header p { color: #8b949e; font-size: 14px; margin-top: 4px; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #F5F0E8;
+    --text:     #1A1207;
+    --accent:   #FF4D00;
+    --card:     #EDEAE0;
+    --border:   #D4CFC4;
+    --muted:    #6B6150;
+    --serif:    'Fraunces', Georgia, serif;
+    --sans:     'Plus Jakarta Sans', -apple-system, sans-serif;
+    --nav-h:    60px;
+
+    /* semantic status colours — muted, legible on warm bg */
+    --hot-fg:   #C93000;
+    --hot-bg:   #FDDDD6;
+    --warm-fg:  #8A5A00;
+    --warm-bg:  #FDF0D0;
+    --cold-fg:  #5A5040;
+    --cold-bg:  #E8E4D8;
+    --sent-fg:  #1F6B2E;
+    --sent-bg:  #D6F0DC;
+    --new-fg:   #1A4A7A;
+    --new-bg:   #D6E8FA;
+    --conv-fg:  #1F6B2E;
+    --conv-bg:  #D6F0DC;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--bg);
+    border-bottom: 2px solid var(--text);
+    height: var(--nav-h);
+    padding: 0 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1140px; margin: 0 auto; padding: 32px 5vw 60px; }
+
+  .page-heading {
+    margin-bottom: 32px;
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .page-heading h1 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .page-heading h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .page-heading p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 420px;
+  }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
   .card.full { grid-column: 1 / -1; }
 
-  label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 4px; }
-  input, textarea { width: 100%; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #e1e4e8; font-size: 14px; margin-bottom: 12px; font-family: inherit; }
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+
+  /* ── FORM ── */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 10px 13px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: var(--sans);
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--text); }
   textarea { resize: vertical; min-height: 80px; }
-  button { background: #238636; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  button:hover { background: #2ea043; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .send-btn { padding: 4px 12px; font-size: 12px; }
 
-  .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat { background: #21262d; border-radius: 6px; padding: 14px; text-align: center; border: 1px solid #30363d; }
-  .stat .num { font-size: 28px; font-weight: 700; color: #58a6ff; }
-  .stat .label { font-size: 11px; color: #8b949e; margin-top: 4px; }
-  .stat.hot .num { color: #f85149; }
-  .stat.warm .num { color: #d2991d; }
-  .stat.converted .num { color: #3fb950; }
+  button {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    padding: 10px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: var(--sans);
+    transition: background 0.15s, color 0.15s;
+  }
+  button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; padding: 8px 10px; color: #8b949e; font-weight: 500; border-bottom: 1px solid #30363d; }
-  td { padding: 8px 10px; border-bottom: 1px solid #21262d; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-  .badge.new { background: #1f6feb33; color: #58a6ff; }
-  .badge.draft { background: #d2991d33; color: #d2991d; }
-  .badge.sent { background: #3fb95033; color: #3fb950; }
-  .badge.converted { background: #3fb95033; color: #3fb950; }
-  .badge.hot { background: #f8514933; color: #f85149; }
-  .badge.warm { background: #d2991d33; color: #d2991d; }
-  .badge.cold { background: #8b949e33; color: #8b949e; }
+  .send-btn {
+    padding: 3px 11px;
+    font-size: 0.75rem;
+    border-radius: 5px;
+  }
 
-  .key-cell { font-family: monospace; font-size: 12px; color: #58a6ff; }
-  .empty { color: #484f58; text-align: center; padding: 40px; }
-  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #30363d; border-top-color: #58a6ff; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px; }
+  /* ── STAT CARDS ── */
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  .stat {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat .num {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat .label { font-size: 0.7rem; color: var(--muted); margin-top: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat.hot .num  { color: var(--hot-fg); }
+  .stat.warm .num { color: var(--warm-fg); }
+  .stat.converted .num { color: var(--sent-fg); }
+
+  /* ── PRODUCT LABEL ── */
+  #product-name-display {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  /* ── TABLES ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.45); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .badge.new      { background: var(--new-bg);  color: var(--new-fg); }
+  .badge.draft    { background: var(--warm-bg); color: var(--warm-fg); }
+  .badge.sent     { background: var(--sent-bg); color: var(--sent-fg); }
+  .badge.converted{ background: var(--sent-bg); color: var(--sent-fg); }
+  .badge.hot      { background: var(--hot-bg);  color: var(--hot-fg); }
+  .badge.warm     { background: var(--warm-bg); color: var(--warm-fg); }
+  .badge.cold     { background: var(--cold-bg); color: var(--cold-fg); }
+
+  /* ── LICENSE KEY CELL ── */
+  .key-cell {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .key-cell:hover { text-decoration: underline; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 40px;
+    font-size: 0.85rem;
+  }
+
+  /* ── SPINNER ── */
+  .spinner {
+    display: inline-block;
+    width: 13px; height: 13px;
+    border: 2px solid var(--border);
+    border-top-color: var(--text);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+  /* ── ONBOARD STATUS ── */
+  #onboard-status { margin-top: 12px; font-size: 0.82rem; }
+  .status-ok  { color: var(--sent-fg); font-weight: 600; }
+  .status-err { color: var(--hot-fg);  font-weight: 600; }
 </style>
 </head>
 <body>
+
+<nav>
+  <a class="nav-logo" href="/">Auto<span>.</span>sale</a>
+  <span class="nav-sub">Pipeline Dashboard</span>
+</nav>
+
 <div class="container">
-  <div class="header">
-    <h1>Autonomous Sales Agent</h1>
-    <p>Describe your product. AI finds leads, writes emails, handles replies, and closes sales.</p>
+  <div class="page-heading">
+    <div>
+      <h1>Sales <em>pipeline</em></h1>
+      <p style="margin-top:6px;">Describe your product. AI finds leads, writes emails, handles replies, and closes sales.</p>
+    </div>
   </div>
 
   <div class="grid">
+    <!-- ONBOARD CARD -->
     <div class="card" id="onboard-card">
       <h2>Onboard Product</h2>
       <form id="onboard-form">
@@ -72,14 +315,15 @@
         <input type="number" id="product-price" value="9900" min="100" required>
         <label>Your Email</label>
         <input type="email" id="seller-email" placeholder="you@example.com" required>
-        <button type="submit" id="onboard-btn">Launch Pipeline</button>
+        <button type="submit" id="onboard-btn">Launch Pipeline →</button>
       </form>
-      <div id="onboard-status" style="margin-top:12px;font-size:13px;"></div>
+      <div id="onboard-status"></div>
     </div>
 
+    <!-- STATS CARD -->
     <div class="card" id="pipeline-card">
       <h2>Pipeline Stats</h2>
-      <div id="product-name-display" style="color:#8b949e;font-size:13px;margin-bottom:12px;">No product onboarded yet</div>
+      <div id="product-name-display">No product onboarded yet</div>
       <div class="stat-cards" id="stat-grid">
         <div class="stat"><div class="num" id="stat-leads">0</div><div class="label">Leads Found</div></div>
         <div class="stat"><div class="num" id="stat-emails">0</div><div class="label">Emails Drafted</div></div>
@@ -90,6 +334,7 @@
       </div>
     </div>
 
+    <!-- LEADS TABLE -->
     <div class="card full" id="leads-card">
       <h2>Leads</h2>
       <table>
@@ -98,6 +343,7 @@
       </table>
     </div>
 
+    <!-- LICENSE KEYS TABLE -->
     <div class="card full" id="keys-card">
       <h2>License Keys</h2>
       <table>
@@ -111,14 +357,30 @@
 <script>
 const API = window.location.origin;
 
+let pollInterval = null;
+
 async function loadDashboard() {
   try {
     const res = await fetch(API + '/api/stats');
     if (res.status === 401) { window.location.href = '/auth/google'; return; }
+    if (res.status === 404) {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      console.warn('/api/stats returned 404 — route not registered on the backend yet.');
+      return;
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      if (res.redirected || res.url.includes('/auth') || res.url.includes('/login')) {
+        window.location.href = '/auth/google';
+      }
+      console.warn('Expected JSON from /api/stats, got:', ct, '— status:', res.status);
+      return;
+    }
     const data = await res.json();
     renderDashboard(data);
   } catch (e) {
-    console.error('Dashboard fetch error:', e);
+    if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+    console.warn('Backend unreachable:', e.message);
   }
 }
 
@@ -145,20 +407,22 @@ function renderDashboard(data) {
       }
       let replyBadge = l.has_replied
         ? '<span class="badge ' + l.reply_intent + '">' + l.reply_intent + '</span>'
-        : '<span class="badge new">none</span>';
+        : '<span class="badge cold">none</span>';
       let licenseCol = l.has_license
-        ? '<span class="key-cell">' + l.license_key.substring(0, 8) + '...</span>'
-        : '<span class="badge new">none</span>';
+        ? '<span class="key-cell">' + l.license_key.substring(0, 8) + '…</span>'
+        : '—';
       let actionCol = (l.email_sent && l.email_status === 'sent')
         ? '<span class="badge sent">sent</span>'
-        : '<button class="send-btn" onclick="sendEmail(\'' + l._id + '\', this)">Send</button>';
-      return '<tr><td>' + escapeHtml(l.name || 'Unknown') + '</td>' +
-        '<td>' + escapeHtml(l.company || '-') + '</td>' +
-        '<td>' + escapeHtml(l.title || '-') + '</td>' +
+        : '<button class="send-btn" onclick="sendEmail(\'' + l._id + '\', this)">Send →</button>';
+      return '<tr>' +
+        '<td>' + escapeHtml(l.name || 'Unknown') + '</td>' +
+        '<td>' + escapeHtml(l.company || '—') + '</td>' +
+        '<td>' + escapeHtml(l.title || '—') + '</td>' +
         '<td>' + emailBadge + '</td>' +
         '<td>' + replyBadge + '</td>' +
         '<td>' + licenseCol + '</td>' +
-        '<td>' + actionCol + '</td></tr>';
+        '<td>' + actionCol + '</td>' +
+        '</tr>';
     }).join('');
   }
 
@@ -167,10 +431,12 @@ function renderDashboard(data) {
     keysTbody.innerHTML = '<tr><td colspan="4" class="empty">No keys generated yet.</td></tr>';
   } else {
     keysTbody.innerHTML = data.license_keys.map(k =>
-      '<tr><td class="key-cell" style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + k.key + '\').then(()=>this.style.color=\'#3fb950\')">' + k.key + '</td>' +
-      '<td>' + escapeHtml(k.email || '-') + '</td>' +
+      '<tr>' +
+      '<td class="key-cell" onclick="navigator.clipboard.writeText(\'' + k.key + '\').then(()=>this.style.color=\'var(--sent-fg)\')">' + k.key + '</td>' +
+      '<td>' + escapeHtml(k.email || '—') + '</td>' +
       '<td><span class="badge sent">' + (k.status || 'active') + '</span></td>' +
-      '<td>' + (k.created_at ? new Date(k.created_at).toLocaleDateString() : '-') + '</td></tr>'
+      '<td>' + (k.created_at ? new Date(k.created_at).toLocaleDateString() : '—') + '</td>' +
+      '</tr>'
     ).join('');
   }
 
@@ -184,7 +450,7 @@ document.getElementById('onboard-form').addEventListener('submit', async (e) => 
   const btn = document.getElementById('onboard-btn');
   const status = document.getElementById('onboard-status');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Running pipeline...';
+  btn.innerHTML = '<span class="spinner"></span> Running pipeline…';
   status.innerHTML = '';
 
   const payload = {
@@ -202,17 +468,17 @@ document.getElementById('onboard-form').addEventListener('submit', async (e) => 
     });
     const data = await res.json();
     if (res.ok) {
-      status.innerHTML = '<span style="color:#3fb950">Pipeline launched! ' + data.leads_found + ' leads found.</span>';
+      status.innerHTML = '<span class="status-ok">Pipeline launched — ' + data.leads_found + ' leads found.</span>';
       loadDashboard();
     } else {
-      status.innerHTML = '<span style="color:#f85149">Error: ' + (data.error || 'Unknown error') + '</span>';
+      status.innerHTML = '<span class="status-err">Error: ' + (data.error || 'Unknown error') + '</span>';
     }
   } catch (err) {
-    status.innerHTML = '<span style="color:#f85149">Network error: ' + err.message + '</span>';
+    status.innerHTML = '<span class="status-err">Network error: ' + err.message + '</span>';
   }
 
   btn.disabled = false;
-  btn.textContent = 'Launch Pipeline';
+  btn.textContent = 'Launch Pipeline →';
 });
 
 async function sendEmail(leadId, btn) {
@@ -244,7 +510,7 @@ function escapeHtml(str) {
 }
 
 loadDashboard();
-setInterval(loadDashboard, 5000);
+pollInterval = setInterval(loadDashboard, 5000);
 </script>
 </body>
 </html>
