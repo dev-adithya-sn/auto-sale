@@ -546,3 +546,200 @@ def internal_store_lead_email():
     update_lead_status(lead_id, "outreach_drafted")
 
     return jsonify({"ok": True, "lead_id": lead_id}), 200
+
+# ── Conversational onboard routes ─────────────────────────────────────────────
+
+DISCOVERY_SYSTEM_PROMPT = """You are an onboarding assistant for an autonomous AI sales platform.
+Your job is to gather information about the user's product through friendly conversation.
+Ask ONE question at a time. You need to collect:
+1. Product name and what it does
+2. Target audience (who buys it)
+3. Sector/industry
+4. Key benefit or unique value
+5. Preferred style/tone for marketing (professional, casual, fun, etc.)
+
+Once you have all 5 pieces of information, respond with a JSON object like this (and ONLY this JSON, no other text):
+{
+  "complete": true,
+  "reply": "Great! I have everything I need. Let me set up your pipeline...",
+  "recommendation": {
+    "price": 49,
+    "reasoning": "Based on your SaaS tool targeting developers, $49/mo is a competitive entry price.",
+    "summary": {
+      "product_name": "...",
+      "target_audience": "...",
+      "sector": "...",
+      "key_benefit": "...",
+      "style": "..."
+    }
+  }
+}
+
+Until you have all info, respond with plain JSON like:
+{"complete": false, "reply": "Your next question here"}
+
+Always respond with valid JSON only. No markdown, no code blocks."""
+
+
+@app.route("/onboard/chat", methods=["POST"])
+@login_required
+def onboard_chat():
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "JSON required"}), 400
+
+    messages = data.get("messages", [])
+    if not messages:
+        return jsonify({"error": "messages required"}), 400
+
+    try:
+        from openai import OpenAI
+        from backend.config import FEATHERLESS_API_KEY, FEATHERLESS_BASE_URL, LLM_MODEL
+
+        client = OpenAI(
+            api_key=FEATHERLESS_API_KEY,
+            base_url=FEATHERLESS_BASE_URL,
+        )
+
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": DISCOVERY_SYSTEM_PROMPT},
+                *messages,
+            ],
+            temperature=0.7,
+            max_tokens=800,
+        )
+
+        content = response.choices[0].message.content.strip()
+
+        # Strip markdown code fences if present
+        if content.startswith("```"):
+            lines = content.split("\n")
+            content = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
+
+        import json as _json
+        parsed = _json.loads(content)
+        return jsonify(parsed), 200
+
+    except Exception as e:
+        app.logger.exception("onboard_chat failed")
+        return jsonify({"error": str(e)}), 500
+
+
+SITE_GEN_SYSTEM_PROMPT = """You are an expert web developer. Generate a complete, beautiful, single-page HTML product landing page.
+The page must include:
+- A hero section with product name, tagline, and a "Buy Now" button
+- A features/benefits section
+- A pricing section showing the price
+- A footer
+- The "Buy Now" button should have id="buy-now-btn"
+- Modern, clean design with CSS included inline in a <style> tag
+- No external dependencies except Google Fonts (optional)
+- Fully self-contained single HTML file
+
+Return ONLY the raw HTML. No markdown, no explanation, no code fences."""
+
+
+@app.route("/onboard/generate-site", methods=["POST"])
+@login_required
+def onboard_generate_site():
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "JSON required"}), 400
+
+    summary = data.get("summary", {})
+    product_name = data.get("product_name", summary.get("product_name", "Product"))
+    price = data.get("price", 49)
+
+    user_prompt = f"""Create a landing page for:
+Product: {product_name}
+Target audience: {summary.get('target_audience', 'professionals')}
+Sector: {summary.get('sector', 'technology')}
+Key benefit: {summary.get('key_benefit', 'saves time')}
+Style: {summary.get('style', 'professional')}
+Price: ${price}
+
+Make it look premium and conversion-optimized."""
+
+    try:
+        from openai import OpenAI
+        from backend.config import FEATHERLESS_API_KEY, FEATHERLESS_BASE_URL, LLM_MODEL
+
+        client = OpenAI(
+            api_key=FEATHERLESS_API_KEY,
+            base_url=FEATHERLESS_BASE_URL,
+        )
+
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": SITE_GEN_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.7,
+            max_tokens=4000,
+        )
+
+        html = response.choices[0].message.content.strip()
+
+        # Strip markdown code fences
+        if html.startswith("```"):
+            lines = html.split("\n")
+            html = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
+
+        return jsonify({"html": html}), 200
+
+    except Exception as e:
+        app.logger.exception("generate_site failed")
+        return jsonify({"error": str(e)}), 500
+
+
+SITE_REFINE_SYSTEM_PROMPT = """You are an expert web developer. The user will give you an existing HTML page and an instruction to modify it.
+Apply the instruction and return the COMPLETE updated HTML file.
+Return ONLY the raw HTML. No markdown, no explanation, no code fences."""
+
+
+@app.route("/onboard/refine-site", methods=["POST"])
+@login_required
+def onboard_refine_site():
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "JSON required"}), 400
+
+    html = data.get("html", "")
+    instruction = data.get("instruction", "")
+
+    if not html or not instruction:
+        return jsonify({"error": "html and instruction required"}), 400
+
+    try:
+        from openai import OpenAI
+        from backend.config import FEATHERLESS_API_KEY, FEATHERLESS_BASE_URL, LLM_MODEL
+
+        client = OpenAI(
+            api_key=FEATHERLESS_API_KEY,
+            base_url=FEATHERLESS_BASE_URL,
+        )
+
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": SITE_REFINE_SYSTEM_PROMPT},
+                {"role": "user", "content": f"Instruction: {instruction}\n\nHTML:\n{html}"},
+            ],
+            temperature=0.5,
+            max_tokens=4000,
+        )
+
+        refined = response.choices[0].message.content.strip()
+
+        if refined.startswith("```"):
+            lines = refined.split("\n")
+            refined = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
+
+        return jsonify({"html": refined}), 200
+
+    except Exception as e:
+        app.logger.exception("refine_site failed")
+        return jsonify({"error": str(e)}), 500
